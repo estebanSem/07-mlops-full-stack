@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mlops_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d mlops_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    command: >
+      mlflow server
+      --backend-store-uri postgresql://user:password@postgres:5432/mlops_db
+      --artifacts-destination /mlartifacts
+      --serve-artifacts
+      --host 0.0.0.0
+      --allowed-hosts "*"
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - mlartifacts:/mlartifacts
+    user: "1000:1000"
+
+  dagster:
+    build:
+      context: .
+      dockerfile: Dockerfile.dagster
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      DAGSTER_POSTGRES_URI: postgresql://user:password@postgres:5432/mlops_db
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mlflow:
+        condition: service_started
+    volumes:
+      - ./dagster_home:/app/dagster_home
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.serving
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_URI: models:/study_esp@champion
+    ports:
+      - "8000:8000"
+    depends_on:
+      mlflow:
+        condition: service_started
+    restart: on-failure
+    volumes:
+      - predictions-logs:/logs
+
+  evidently:
+    build:
+      context: .
+      dockerfile: Dockerfile.evidently
+    volumes:
+      - predictions-logs:/logs        # lee las predicciones
+      - ./data:/app/data              # datos de referencia
+      - evidently-workspace:/workspace # guarda los reports
+    ports:
+      - "8001:8000"                   # Evidently UI
+      - "8002:8002"                   # approval API
+    depends_on:
+      api:
+        condition: service_started
+      dagster:
+        condition: service_started
+      mailhog:
+        condition: service_started
+    environment:
+      DAGSTER_URL: http://dagster:3000
+
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "1025:1025"   # SMTP — los emails se envían aquí
+      - "8025:8025"
+
+volumes:
+  postgres_data:
+  mlartifacts:
+  predictions-logs:     # nuevo
+  evidently-workspace:  # nuevo

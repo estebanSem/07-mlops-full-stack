@@ -1,0 +1,34 @@
+paths:
+    data:
+        raw_data: 'data/raw.csv'
+        dvc_data: 'data/raw.csv.dvc'
+    trials:
+        optuna_trials: 'trials/optuna_trials.csv'
+
+features:
+    target: 'Attrition'
+
+params:
+
+    mlflow:
+        experiment_name: 'study_esp'
+        optuna_study: 'IBM_optuna_study'
+
+    model:
+        type: 'LogisticRegression'
+        best_model_run: 'best_model_final'
+        model_name: "study_esp"
+        alias:
+            champ: 'champion'
+            chall: 'challenger'
+
+resources:
+    mlflow_resource:
+        config:
+            tracking_uri: "sqlite:///mlflow.db"
+            experiment: "churn_prediction_modularized"
+ops:
+    clean_data:
+        config:
+            parametro: "hola_desde_yaml"
+

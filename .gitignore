@@ -1,0 +1,36 @@
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+*.db
+
+# Entornos virtuales (Python)
+.venv/
+.env/
+
+
+# Node.js
+node_modules/
+
+# Compilados
+dist/
+build/
+
+# Archivos temporales
+*.tmp
+*.swp
+*.csv
+
+.tmp_dagster*/
+.tmp_dagster*/
+__pycache__/
+mlruns/
+.dvc/
+
+dagster_home/
+.env
+
+credentials.json

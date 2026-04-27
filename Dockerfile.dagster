@@ -1,0 +1,36 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Instalar dependencias del sistema para DVC/Git si fuera necesario
+RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+COPY pyproject.toml uv.lock ./
+# Aquí instalamos TODO (incluido training)
+RUN uv sync --frozen --group training
+
+RUN mkdir trials
+
+# INICIALIZAR Git + DVC (una sola vez en build)
+RUN git init && \
+    uv run dvc init --force && \
+    git add .dvc .dvcignore && \
+    git -c user.name="Docker" -c user.email="docker@localhost" commit -m "chore: init git + dvc"
+
+COPY dagster_mlops/ ./dagster_mlops/
+COPY preprocessing/ ./preprocessing/
+COPY data/ ./data/
+COPY src/ ./src/
+COPY config.yaml .
+COPY runs.yaml .
+COPY dagster_run_v1.yaml .
+
+# Configurar Dagster Home
+ENV DAGSTER_HOME=/app/dagster_home
+RUN mkdir -p $DAGSTER_HOME
+
+EXPOSE 3000
+
+CMD ["uv", "run", "dagster", "dev", "-h", "0.0.0.0", "-p", "3000", "-m", "dagster_mlops.assets.definitions"]

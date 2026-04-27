@@ -1,0 +1,72 @@
+runs:
+  - run_name: "experimento_v1"
+    config:
+      ops:
+        hp_optimization_study:
+          config:
+            n_trials: 50
+            experiment_name: "07-mlflow-dagster-dvc-v1"
+            param_grid:
+              C:
+                type: float
+                low: 0.01
+                high: 100.0
+                log: true
+              penalty:
+                type: categorical
+                choices: ["l1", "l2", "elasticnet"]
+              max_iter:
+                type: int
+                low: 100
+                high: 1000
+              class_weight:
+                type: categorical
+                choices: [null, "balanced"]
+
+  - run_name: "experimento_v2"
+    config:
+      ops:
+        hp_optimization_study:
+          config:
+            n_trials: 100
+            experiment_name: "07-mlflow-dagster-dvc-v2"
+            param_grid:
+              C:
+                type: float
+                low: 0.001
+                high: 1000.0
+                log: true
+              penalty:
+                type: categorical
+                choices: ["l1", "l2", "elasticnet"]
+              max_iter:
+                type: int
+                low: 200
+                high: 2000
+              class_weight:
+                type: categorical
+                choices: [null, "balanced"]
+
+  - run_name: "experimento_v3"
+    config:
+      ops:
+        hp_optimization_study:
+          config:
+            n_trials: 25
+            experiment_name: "07-mlflow-dagster-dvc-v3"
+            param_grid:
+              C:
+                type: float
+                low: 0.1
+                high: 10.0
+                log: true
+              penalty:
+                type: categorical
+                choices: ["l2"]
+              max_iter:
+                type: int
+                low: 100
+                high: 500
+              class_weight:
+                type: categorical
+                choices: [null, "balanced"]

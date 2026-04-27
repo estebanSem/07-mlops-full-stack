@@ -1,0 +1,28 @@
+# dagster_run_v1.yaml
+ops:
+  hp_optimization_study:
+    config:
+      n_trials: 20
+      experiment_name: "07-mlflow-dagster-dvc-v1"
+      param_grid:
+        C:
+          type: float
+          low: 0.01
+          high: 100.0
+          log: true
+        penalty:
+          type: categorical
+          choices: ["l1", "l2", "elasticnet"]
+        max_iter:
+          type: int
+          low: 100
+          high: 1000
+        class_weight:
+          type: categorical
+          choices: [null, "balanced"]
+
+resources:
+  mlflow_resource:
+    config:
+      tracking_uri: "http://mlflow:5000"
+      experiment: "07-mlflow-dagster-dvc-v1"

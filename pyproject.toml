@@ -1,0 +1,46 @@
+[project]
+name = "07-mlflow-dvc-dagster-integration-estebansem"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pandas>=2.3.3",
+    "scikit-learn>=1.8.0",
+    "python-dotenv>=1.2.2",
+    "dagster>=1.12.18",
+    "evidently>=0.7.21",
+    "dagster-graphql>=1.12.20",
+    "dvc>=3.67.0",
+]
+
+[dependency-groups]
+training = [
+    "dagster>=1.12.17",
+    "dagit>=1.12.18",
+    "mlflow>=3.10.0",
+    "optuna>=4.7.0",
+    "dvc>=3.66.1",
+    "dvc-gdrive>=3.0.1",
+]
+serving = [
+    "fastapi>=0.135.1",
+    "uvicorn[standard]>=0.41.0",
+    "httpx>=0.28.1",
+    "mlflow>=3.10.0",
+]
+monitoring = [
+    "evidently>=0.4.0",
+    "pandas",
+    "requests",
+    "pyyaml",
+    "fastapi",
+    "uvicorn"
+]
+
+[tool.dagster]
+module_name = "dagster_mlops.assets.definitions"
+
+[tool.setuptools.packages.find]
+where = ['.']
+include = ['dagster_mlops*', 'preprocessing*']
